@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="MythLedger — 带确定性规则校验与秘密身份 AI 队友的 AI 单人跑团桌台。">
+  <meta name="theme-color" content="#0d0f15">
+  <title>MythLedger · 雾中密档</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主内容</a>
+
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <symbol id="emblem-mark" viewBox="0 0 48 48">
+        <polygon points="24,2 39,9 46,24 39,39 24,46 9,39 2,24 9,9" fill="none" stroke="currentColor" stroke-width="2.4"/>
+        <polygon points="24,9 36.5,32 11.5,32" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.85"/>
+        <path d="M24 9 L24 32 M11.5 32 L30 20 M36.5 32 L18 20" stroke="currentColor" stroke-width="1" opacity="0.55"/>
+        <circle cx="24" cy="24" r="2.3" fill="currentColor"/>
+      </symbol>
+      <symbol id="wax-seal-mark" viewBox="0 0 64 64">
+        <path d="M32 3l7 5 8-1 4 7 8 4-1 8 5 7-5 7 1 8-8 4-4 7-8-1-7 5-7-5-8 1-4-7-8-4 1-8-5-7 5-7-1-8 8-4 4-7 8 1z" fill="currentColor" opacity="0.22"/>
+        <path d="M32 7l6 4 7-1 3 6 7 3-1 7 4 6-4 6 1 7-7 3-3 6-7-1-6 4-6-4-7 1-3-6-7-3 1-7-4-6 4-6-1-7 7-3 3-6 7 1z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <circle cx="32" cy="30" r="10" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.8"/>
+        <path d="M26 34l6-13 6 13z" fill="none" stroke="currentColor" stroke-width="1.2"/>
+        <path d="M28.5 44v7M35.5 44v7" stroke="currentColor" stroke-width="2.4" opacity="0.75"/>
+      </symbol>
+      <symbol id="spinner-mark" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4" opacity="0.18"/>
+        <path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="topbar" id="topbar">
+    <div class="topbar-left">
+      <a class="brand" href="/" id="brand-home" aria-label="MythLedger 开团大厅">
+        <svg class="emblem" viewBox="0 0 48 48" aria-hidden="true"><use href="#emblem-mark"/></svg>
+        <span class="brand-name">MythLedger</span>
+      </a>
+      <span class="pill pill-ruleset hidden" id="active-ruleset-pill">CoC 7e</span>
+      <span class="topbar-module-title hidden" id="active-module-title"></span>
+    </div>
+    <nav class="view-switch" aria-label="视图切换">
+      <button type="button" class="view-pill is-active" id="nav-lobby" data-view="lobby" aria-current="page">开团大厅</button>
+      <button type="button" class="view-pill" id="nav-play" data-view="play" disabled>跑团桌台</button>
+    </nav>
+    <div class="topbar-right">
+      <div class="gm-style-switch gm-style-switch-topbar hidden" id="topbar-gm-style" role="radiogroup" aria-label="局内 KP 风格">
+        <span class="gm-style-label">KP 风格</span>
+        <button type="button" class="gm-style-option is-active" data-gm-style="group_kp" role="radio" aria-checked="true">活人网团 KP</button>
+        <button type="button" class="gm-style-option" data-gm-style="tabletop_crisp" role="radio" aria-checked="false">干练面团 KP</button>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-beginner-guide" aria-haspopup="dialog" aria-controls="modal-guide">新手规则小抄</button>
+      <button type="button" class="btn btn-ghost btn-sm btn-rulebook-library" id="btn-rulebook-library" aria-haspopup="dialog" aria-controls="modal-rulebook">规则书库</button>
+      <button type="button" class="btn btn-ghost btn-sm btn-ask-kp-top hidden" id="btn-ask-kp-top" aria-haspopup="dialog" aria-controls="modal-ask-kp" title="场外问状态/环境/规则，不影响剧情推进">问 KP</button>
+      <button type="button" class="model-pill" id="model-status-pill" aria-haspopup="dialog" aria-controls="modal-llm" title="配置叙事引擎">
+        <span class="status-dot is-amber" id="model-status-dot"></span>
+        <span id="model-status-text">离线演示模式（点此填 Key）</span>
+      </button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-open-import">盲跑导入模组</button>
+      <button type="button" class="btn btn-crimson btn-sm hidden" id="btn-end-session">结团复盘</button>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="view-lobby" class="view view-lobby" aria-label="开团大厅">
+      <div class="lobby-inner">
+        <div class="lobby-hero">
+          <p class="lobby-kicker">OBSIDIAN CHRONICLE · 三十秒开桌</p>
+          <h1>走进一桩只属于你的悬案</h1>
+          <p class="lobby-lede">确定性规则引擎执骰，独立秘密身份的 AI 队友与你同席。模组真相在结团前绝不泄露。</p>
+        </div>
+
+        <div class="lobby-grid">
+          <div class="lobby-left">
+            <section class="panel module-library" aria-labelledby="module-library-title">
+              <header class="panel-head">
+                <div>
+                  <p class="panel-eyebrow">模组库</p>
+                  <h2 id="module-library-title">今晚，跑哪一桩？</h2>
+                </div>
+                <span class="panel-count" id="module-count">—</span>
+              </header>
+              <div class="module-list" id="module-list">
+                <div class="empty-hint">正在从档案室调取模组…</div>
+              </div>
+              <button type="button" class="import-drop-btn" id="btn-import-module">+ 拖入 PDF / MD / TXT 盲跑模组</button>
+            </section>
+
+            <section class="panel recent-sessions" aria-labelledby="recent-sessions-title">
+              <header class="panel-head">
+                <div>
+                  <p class="panel-eyebrow">最近存档</p>
+                  <h2 id="recent-sessions-title">未竟的调查</h2>
+                </div>
+              </header>
+              <ul class="session-list" id="session-list">
+                <li class="empty-hint">暂无存档。开一桌新的吧。</li>
+              </ul>
+            </section>
+          </div>
+
+          <div class="lobby-right">
+            <section class="panel builder-panel" aria-labelledby="builder-title">
+              <header class="builder-head">
+                <div>
+                  <p class="panel-eyebrow">角色铸造台</p>
+                  <h2 id="builder-title">写下一张人物卡</h2>
+                  <p class="builder-sub" id="builder-subtitle">选择左侧模组，规则集将自动同步</p>
+                </div>
+                <span class="sync-indicator" id="draft-status" role="status">
+                  <span class="sync-dot"></span>
+                  <span id="draft-status-text">草稿已自动保存</span>
+                </span>
+              </header>
+
+              <div class="builder-quick-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-preset">一键预设开局</button>
+                <label class="vault-inherit">
+                  <span class="sr-only">从角色档案馆继承</span>
+                  <select id="vault-select" class="select select-sm">
+                    <option value="">从角色档案馆继承</option>
+                  </select>
+                </label>
+                <span class="builder-ruleset-pill" id="builder-ruleset-pill">CoC 7e</span>
+              </div>
+
+              <div class="gm-style-row">
+                <span class="gm-style-label">KP 风格</span>
+                <div class="gm-style-switch" id="builder-gm-style" role="radiogroup" aria-label="选择 KP 风格">
+                  <button type="button" class="gm-style-option is-active" data-gm-style="group_kp" role="radio" aria-checked="true" title="像中文跑团群里实时打字带团的真人 KP，可桌外直答">活人网团 KP</button>
+                  <button type="button" class="gm-style-option" data-gm-style="tabletop_crisp" role="radio" aria-checked="false" title="坐在桌对面、克制干练的真人面团 KP，白描与口语推进">干练面团 KP</button>
+                </div>
+                <span class="gm-style-hint">开局后也可在顶栏随时切换</span>
+              </div>
+
+              <div class="gm-style-row play-mode-row">
+                <span class="gm-style-label">游玩模式</span>
+                <div class="gm-style-switch play-mode-switch" id="builder-play-mode" role="radiogroup" aria-label="选择游玩模式">
+                  <button type="button" class="gm-style-option is-active" data-play-mode="companion" role="radio" aria-checked="true" title="玩家与 AI 队友按固定回合轮流行动，可在常开小队沟通框随时商量">带 AI 队友（轮流行动）</button>
+                  <button type="button" class="gm-style-option" data-play-mode="solo" role="radio" aria-checked="false" title="纯单人模式，没有队友独立回合">纯单人模式</button>
+                </div>
+                <span class="gm-style-hint">带队友时固定轮次：你 → AI 队友 → 你 → …</span>
+              </div>
+
+              <div id="builder-empty" class="builder-empty">
+                <svg viewBox="0 0 48 48" class="empty-emblem" aria-hidden="true"><use href="#emblem-mark"/></svg>
+                <p>先从左侧选一个模组。调查员或冒险者的命运，随后由你落笔。</p>
+              </div>
+
+              <form id="builder-coc" class="builder-form hidden" novalidate autocomplete="off">
+                <div class="field-row two">
+                  <label class="field">
+                    <span>姓名</span>
+                    <input id="coc-name" maxlength="30" value="陈默" autocomplete="off">
+                  </label>
+                  <div class="field occupation-field">
+                    <span>职业</span>
+                    <input class="input input-sm" id="coc-occupation-search" placeholder="筛选职业：私家侦探 / Doctor / 记者…" autocomplete="off" aria-label="按名称筛选 CoC 职业">
+                    <select id="coc-occupation" aria-label="选择 CoC 职业">
+                      <option value="私家侦探">私家侦探</option>
+                      <option value="记者">记者</option>
+                      <option value="医生">医生</option>
+                      <option value="古董商">古董商</option>
+                    </select>
+                  </div>
+                </div>
+                <p class="occupation-hint" id="coc-occupation-hint"></p>
+                <p class="builder-tip" id="coc-builder-tip"></p>
+
+                <div class="builder-section-head">
+                  <h3>九项属性 <span class="muted">实时派生</span></h3>
+                  <button type="button" class="btn btn-ghost btn-xs" id="btn-random-coc">随机车卡</button>
+                </div>
+                <div class="attr-grid" id="coc-attrs"></div>
+                <div class="derived-bar" id="coc-derived" aria-live="polite"></div>
+
+                <div class="builder-section-head">
+                  <h3>核心技能</h3>
+                  <span class="points-counter" id="coc-skill-points">剩余技能点 0</span>
+                </div>
+                <div class="skill-slider-list" id="coc-skills"></div>
+
+                <label class="companion-toggle" id="coc-companion-wrap">
+                  <input type="checkbox" id="coc-companion-toggle" checked>
+                  <span class="toggle-box" aria-hidden="true"></span>
+                  <span class="toggle-copy">
+                    <strong id="coc-companion-label">启用独立秘密身份 AI 队友</strong>
+                    <em id="coc-companion-desc">独立角色卡、隐藏目的与信任度。</em>
+                  </span>
+                </label>
+
+                <button type="submit" class="btn btn-gold btn-cta" id="btn-start-coc">开始跑团（30秒开桌）</button>
+              </form>
+
+              <form id="builder-dnd" class="builder-form hidden" novalidate autocomplete="off">
+                <div class="field-row three">
+                  <label class="field">
+                    <span>姓名</span>
+                    <input id="dnd-name" maxlength="30" value="黎恩" autocomplete="off">
+                  </label>
+                  <label class="field">
+                    <span>职业</span>
+                    <select id="dnd-class"></select>
+                  </label>
+                  <label class="field">
+                    <span>起始等级</span>
+                    <select id="dnd-level" aria-label="选择角色起始等级">
+                      <option value="1" selected>Lv.1</option>
+                      <option value="2">Lv.2</option>
+                      <option value="3">Lv.3</option>
+                      <option value="4">Lv.4</option>
+                      <option value="5">Lv.5</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="field-row three" id="dnd-race-row">
+                  <label class="field">
+                    <span>种族</span>
+                    <select id="dnd-race"></select>
+                  </label>
+                  <label class="field hidden" id="dnd-subrace-field">
+                    <span>亚种</span>
+                    <select id="dnd-subrace" aria-label="选择亚种"></select>
+                  </label>
+                  <div class="field">
+                    <span>种族速度</span>
+                    <div class="speed-badge" id="dnd-speed-badge">30 尺</div>
+                  </div>
+                </div>
+                <div class="racial-bonus-bar" id="dnd-racial-bonus-bar" aria-live="polite"></div>
+                <p class="builder-tip" id="dnd-builder-tip"></p>
+
+                <div class="builder-section-head">
+                  <h3>六维属性 <span class="muted">27 点购买 + 种族加值</span></h3>
+                  <div class="builder-head-actions">
+                    <span class="points-counter" id="dnd-pointbuy-remaining">剩余 27 / 27</span>
+                    <button type="button" class="btn btn-ghost btn-xs" id="btn-standard-array">标准数组</button>
+                  </div>
+                </div>
+                <div class="ability-stepper-grid" id="dnd-abilities"></div>
+                <p class="casting-note" id="dnd-casting-note"></p>
+                <div class="derived-bar" id="dnd-derived" aria-live="polite"></div>
+
+                <div class="builder-section-head">
+                  <h3>职业技能熟练</h3>
+                  <span class="points-counter is-ok" id="dnd-skill-prof-count">已选 0 / 2</span>
+                </div>
+                <div class="dnd-skill-prof-grid" id="dnd-skill-profs"></div>
+
+                <div class="builder-section-head">
+                  <h3>已知法术</h3>
+                  <span class="muted" id="dnd-spells-heading-meta">SRD 5.1 · 按职业与等级筛选</span>
+                </div>
+                <div class="spell-filter-row" id="dnd-spell-filter-row">
+                  <input class="input input-sm spell-filter-search" id="dnd-spell-search" placeholder="搜索法术：火球术 / Fireball / 治疗…" autocomplete="off" aria-label="搜索法术">
+                  <select class="select select-sm" id="dnd-spell-level-filter" aria-label="按环阶筛选法术">
+                    <option value="all">全部可用环阶</option>
+                    <option value="0">戏法</option>
+                    <option value="1">1环</option>
+                    <option value="2plus">2环+</option>
+                  </select>
+                  <select class="select select-sm" id="dnd-spell-availability" aria-label="按职业可用性筛选法术">
+                    <option value="class" selected>本职业可用</option>
+                    <option value="all">全部可用</option>
+                  </select>
+                </div>
+                <div class="spell-filter-meta" id="dnd-spell-filter-meta">
+                  <span class="spell-count" id="dnd-spell-count">共 0 个法术 · 已选 0</span>
+                  <span class="muted">仅展示当前等级可施放的法术</span>
+                </div>
+                <div class="spell-checklist spell-checklist-tall" id="dnd-spells"></div>
+
+                <label class="companion-toggle" id="dnd-companion-wrap">
+                  <input type="checkbox" id="dnd-companion-toggle" checked>
+                  <span class="toggle-box" aria-hidden="true"></span>
+                  <span class="toggle-copy">
+                    <strong id="dnd-companion-label">启用独立秘密身份 AI 队友</strong>
+                    <em id="dnd-companion-desc">独立角色卡、隐藏目的与信任度。</em>
+                  </span>
+                </label>
+
+                <button type="submit" class="btn btn-gold btn-cta" id="btn-start-dnd">开始跑团（30秒开桌）</button>
+              </form>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-play" class="view view-play hidden" aria-label="跑团桌台">
+      <div class="play-grid" id="play-grid">
+        <aside class="pane pane-left" id="pane-character" data-pane="character" aria-label="角色侧栏">
+          <div class="pane-scroll">
+            <div id="player-sheet"></div>
+            <div id="companion-card"></div>
+            <div id="inventory-card"></div>
+          </div>
+        </aside>
+
+        <section class="pane pane-center" id="pane-story" data-pane="story" aria-label="剧情与行动">
+          <div class="story-column" id="story-column">
+          <div class="turn-banner hidden" id="turn-banner" role="status" aria-live="polite">
+            <span class="turn-banner-dot" aria-hidden="true"></span>
+            <span class="turn-banner-text" id="turn-banner-text">⚔ 战斗先攻轮</span>
+          </div>
+          <div class="scene-strip" id="scene-strip">
+            <div class="scene-row scene-primary">
+              <div class="scene-room">
+                <span class="scene-eyebrow">当前位置</span>
+                <h2 id="scene-room-name">—</h2>
+                <span class="scene-room-desc" id="scene-room-desc"></span>
+              </div>
+              <div class="scene-badges">
+                <span class="clock-badge" id="scene-clock">🕒 --:--</span>
+                <span class="combat-pill hidden" id="scene-combat"></span>
+              </div>
+            </div>
+            <div class="scene-row scene-chips">
+              <div class="chip-group" id="scene-exits" aria-label="可前往出口"></div>
+              <div class="chip-group" id="scene-objects" aria-label="当前可互动项"></div>
+            </div>
+          </div>
+
+          <div class="chronicle" id="chronicle" role="log" aria-live="polite" aria-label="QQ 群跑团剧情记录">
+            <div class="chronicle-inner qq-chat" id="chronicle-inner"></div>
+          </div>
+
+          <div class="stage-slot" id="stage-slot" aria-live="polite" aria-label="回合处理进度槽位"></div>
+
+          <div class="action-dock" id="action-dock">
+            <div class="action-cards-grid" id="action-cards"></div>
+            <div class="input-row">
+              <div class="actor-toggle" id="actor-toggle" role="group" aria-label="选择行动角色">
+                <button type="button" class="actor-pill is-active" data-actor="player" id="actor-player">主角行动</button>
+                <button type="button" class="actor-pill" data-actor="companion" id="actor-companion" disabled>队友行动</button>
+              </div>
+              <div class="input-wrap">
+                <textarea id="player-input" rows="1" placeholder="描述你的具体行动或对白（场外查信息可点「问 KP」）" aria-label="行动输入"></textarea>
+                <span class="dock-rest-group hidden" id="dock-rest-group" role="group" aria-label="D&D 休整">
+                  <button type="button" class="btn btn-ghost btn-xs rest-btn" id="btn-dock-short-rest" data-session-rest="short" title="D&D 短休：消耗生命骰回血并恢复短休资源">短休</button>
+                  <button type="button" class="btn btn-ghost btn-xs rest-btn" id="btn-dock-long-rest" data-session-rest="long" title="D&D 长休：回满生命、法术位与职业资源">长休</button>
+                </span>
+                <button type="button" class="btn btn-ghost btn-xs btn-rulebook" id="btn-rulebook" title="全文速查内置 SRD、CoC 神话与导入规则书">规则速查</button>
+                <button type="button" class="btn btn-ghost btn-xs btn-guide-dock" id="btn-beginner-guide-dock" aria-haspopup="dialog" aria-controls="modal-guide" title="查看新手规则小抄">新手小抄</button>
+              </div>
+              <button type="button" class="btn btn-ghost btn-xs btn-ask-kp" id="btn-ask-kp" aria-haspopup="dialog" aria-controls="modal-ask-kp" title="场外问状态/环境/规则，不影响剧情推进">问 KP</button>
+              <button type="button" class="btn btn-gold btn-send" id="btn-send" aria-label="发送行动">
+                <span class="send-label">发送</span>
+                <span class="spinner hidden" id="send-spinner" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div class="dock-hint" id="dock-hint">Enter 发送 · Shift+Enter 换行 · 骰子与校验均由服务器裁决</div>
+            <div class="rulebook-popover hidden" id="rulebook-popover">
+              <div class="rulebook-head">
+                <strong>规则速查 · 全库检索</strong>
+                <div class="rulebook-head-actions">
+                  <button type="button" class="btn btn-ghost btn-xs" id="btn-open-rulebook-library" aria-haspopup="dialog" aria-controls="modal-rulebook">打开完整规则书库</button>
+                  <button type="button" class="icon-btn" id="btn-close-rulebook" aria-label="关闭规则速查">×</button>
+                </div>
+              </div>
+              <input class="input" id="rulebook-search" placeholder="全库检索：火球术 / 哥布林 / 深潜者 / 重伤 / 导入 PDF…" autocomplete="off" aria-label="搜索规则条目">
+              <div class="rulebook-results" id="rulebook-results"></div>
+            </div>
+          </div>
+          </div>
+          <aside class="squad-panel hidden" id="squad-panel" aria-label="小队沟通框">
+            <header class="squad-head">
+              <div class="squad-head-copy">
+                <span class="squad-eyebrow">小队沟通框</span>
+                <strong class="squad-title" id="squad-title">小队沟通</strong>
+                <span class="squad-room-badge" id="squad-room-badge">同在「—」· 可随时商量</span>
+              </div>
+              <button type="button" class="icon-btn squad-collapse-btn" id="btn-squad-collapse" aria-label="折叠小队沟通框" aria-expanded="true">‹</button>
+            </header>
+            <div class="squad-body" id="squad-body">
+              <div class="squad-consult-banner hidden" id="squad-consult-banner" role="status">
+                <span class="squad-consult-text" id="squad-consult-text">队友先来跟你商量…</span>
+                <button type="button" class="btn btn-gold btn-xs squad-force-btn" id="btn-companion-force-act" data-companion-force-act="1">商量好了，让队友行动</button>
+              </div>
+              <div class="squad-lock-note hidden" id="squad-lock-note">你们不在同一房间，无法直接交谈（汇合后自动恢复）</div>
+              <div class="squad-messages" id="squad-messages" role="log" aria-live="polite" aria-label="小队沟通记录"></div>
+              <form class="squad-input-row" id="squad-chat-form">
+                <textarea id="squad-chat-input" rows="1" placeholder="在小队沟通框里随时商量（绝不推进回合）" aria-label="小队沟通消息"></textarea>
+                <button type="submit" class="btn btn-teal btn-sm" id="btn-squad-send">发送</button>
+              </form>
+            </div>
+          </aside>
+        </section>
+
+        <aside class="pane pane-right" id="pane-clues" data-pane="clues" aria-label="线索与时钟">
+          <div class="inspector-tabs" role="tablist" aria-label="调查面板">
+            <button type="button" class="inspector-tab is-active" id="tab-clues" data-inspector-tab="clues" role="tab" aria-selected="true" aria-controls="inspector-clues">线索与时钟</button>
+            <button type="button" class="inspector-tab" id="tab-timeline" data-inspector-tab="timeline" role="tab" aria-selected="false" aria-controls="inspector-timeline">时间轴与悔棋</button>
+            <button type="button" class="inspector-tab" id="tab-debrief" data-inspector-tab="debrief" role="tab" aria-selected="false" aria-controls="inspector-debrief">结团揭秘</button>
+          </div>
+          <div class="inspector-body">
+            <div class="inspector-pane" id="inspector-clues" role="tabpanel" aria-labelledby="tab-clues">
+              <div id="clock-container"></div>
+              <div id="clue-board"></div>
+              <div id="facts-ledger"></div>
+            </div>
+            <div class="inspector-pane hidden" id="inspector-timeline" role="tabpanel" aria-labelledby="tab-timeline">
+              <form id="history-search-form" class="search-row" role="search">
+                <input class="input input-sm" id="history-search-input" placeholder="[ref] 冷历史检索…" aria-label="检索历史回合" autocomplete="off">
+                <button type="submit" class="btn btn-ghost btn-sm" id="btn-search-history">检索</button>
+              </form>
+              <div id="history-search-results" class="history-results"></div>
+              <div id="timeline-list" class="timeline-list"></div>
+            </div>
+            <div class="inspector-pane hidden" id="inspector-debrief" role="tabpanel" aria-labelledby="tab-debrief">
+              <div id="debrief-locked" class="debrief-locked">
+                <div class="wax-seal wax-seal-lg" aria-hidden="true">
+                  <svg viewBox="0 0 64 64"><use href="#wax-seal-mark"/></svg>
+                </div>
+                <h3>防剧透锁定中</h3>
+                <p>幕后完整真相、AI 队友隐藏身份（HO）与内心独白将在结团后解锁。</p>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-end-early">提前结束并结算本局</button>
+              </div>
+              <div id="debrief-panel" class="debrief-panel hidden"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <nav class="mobile-tabs" id="mobile-tabs" aria-label="移动端面板切换">
+        <button type="button" class="mobile-tab" data-mobile-pane="character">角色</button>
+        <button type="button" class="mobile-tab is-active" data-mobile-pane="story">剧情</button>
+        <button type="button" class="mobile-tab" data-mobile-pane="clues">线索</button>
+      </nav>
+    </section>
+  </main>
+
+  <div class="modal-overlay" id="modal-llm" hidden role="dialog" aria-modal="true" aria-labelledby="modal-llm-title">
+    <div class="modal">
+      <header class="modal-head">
+        <div>
+          <p class="panel-eyebrow">模型配置</p>
+          <h2 id="modal-llm-title">选择你的叙事引擎</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal aria-label="关闭模型配置">×</button>
+      </header>
+      <div class="modal-body">
+        <div class="mode-options" role="radiogroup" aria-label="模型模式">
+          <label class="mode-card">
+            <input type="radio" name="llm-mode" id="llm-mode-mock" value="mock" checked>
+            <span class="mode-copy">
+              <strong>离线演示模式</strong>
+              <em>Mock · 免费免 Key · 立刻可玩</em>
+            </span>
+          </label>
+          <label class="mode-card">
+            <input type="radio" name="llm-mode" id="llm-mode-real" value="real">
+            <span class="mode-copy">
+              <strong>接入真实大模型</strong>
+              <em>OpenAI 兼容 · 推荐 DeepSeek</em>
+            </span>
+          </label>
+        </div>
+
+        <div class="preset-row">
+          <button type="button" class="btn btn-teal btn-sm" id="btn-deepseek-preset">一键填入 DeepSeek 预设</button>
+          <span class="preset-hint">Base URL 与模型自动填好；裁判模型留空即复用主模型。</span>
+        </div>
+
+        <label class="field">
+          <span>Base URL</span>
+          <input id="llm-base-url" placeholder="https://api.deepseek.com/v1" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="field-row two">
+          <label class="field">
+            <span>主模型</span>
+            <input id="llm-model" placeholder="deepseek-chat" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field">
+            <span>裁判模型 <em>留空复用主模型</em></span>
+            <input id="llm-referee-model" placeholder="留空 = 复用主模型" autocomplete="off" spellcheck="false">
+          </label>
+        </div>
+        <label class="field">
+          <span>API Key <em>仅存本机浏览器</em></span>
+          <input type="password" id="llm-api-key" placeholder="输入你的 API Key" autocomplete="off" spellcheck="false">
+        </label>
+        <p class="security-note">Key 只保存在浏览器 localStorage，仅通过 X-LLM-API-Key 请求头发送，绝不写入服务器数据库或日志。</p>
+        <div class="llm-test-row">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-test-llm">测试连接</button>
+          <span id="llm-test-result" class="test-result" role="status"></span>
+        </div>
+      </div>
+      <footer class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-close-modal>取消</button>
+        <button type="button" class="btn btn-gold" id="btn-save-llm">保存并关闭</button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-import" hidden role="dialog" aria-modal="true" aria-labelledby="modal-import-title">
+    <div class="modal modal-lg">
+      <header class="modal-head">
+        <div>
+          <p class="panel-eyebrow">盲跑导入</p>
+          <h2 id="modal-import-title">把一页故事变成可跑的模组</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal aria-label="关闭导入">×</button>
+      </header>
+      <div class="modal-body">
+        <div class="drop-zone" id="import-drop-zone" tabindex="0" role="button" aria-label="拖入或点击选择模组文件">
+          <svg viewBox="0 0 48 48" class="drop-emblem" aria-hidden="true"><use href="#emblem-mark"/></svg>
+          <p>拖入 <strong>.md / .txt / .pdf</strong> 文件，或点击选择</p>
+          <span class="file-name" id="import-file-name">尚未选择文件</span>
+          <input type="file" id="import-file" accept=".md,.txt,.pdf" hidden>
+        </div>
+        <div class="field-row two">
+          <label class="field">
+            <span>规则集</span>
+            <select id="import-ruleset">
+              <option value="coc7e">CoC 7e</option>
+              <option value="dnd5e">D&amp;D 5e</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>自定义标题 <em>可选</em></span>
+            <input id="import-title" maxlength="60" placeholder="不填则从原文提取">
+          </label>
+        </div>
+        <p class="anti-spoiler">原文仅在后台黑盒解析为结构化场景与线索，前端绝不展示一字真相，编译完成即可直接盲跑。</p>
+        <div id="import-result" class="import-result hidden" aria-live="polite"></div>
+      </div>
+      <footer class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-close-modal>取消</button>
+        <button type="button" class="btn btn-gold" id="btn-do-import">编译并盲跑</button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-guide" hidden role="dialog" aria-modal="true" aria-labelledby="modal-guide-title">
+    <div class="modal modal-lg">
+      <header class="modal-head">
+        <div>
+          <p class="panel-eyebrow">新手规则小抄</p>
+          <h2 id="modal-guide-title">三十秒看懂怎么掷骰</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal aria-label="关闭新手规则小抄">×</button>
+      </header>
+      <div class="guide-tabs" role="tablist" aria-label="选择规则集小抄">
+        <button type="button" class="guide-tab is-active" id="guide-tab-coc" data-guide-tab="coc7e" role="tab" aria-selected="true" aria-controls="guide-panel-coc">CoC 7e</button>
+        <button type="button" class="guide-tab" id="guide-tab-dnd" data-guide-tab="dnd5e" role="tab" aria-selected="false" aria-controls="guide-panel-dnd" tabindex="-1">D&amp;D 5e</button>
+      </div>
+      <div class="modal-body guide-body">
+        <section class="guide-panel" id="guide-panel-coc" role="tabpanel" aria-labelledby="guide-tab-coc">
+          <h3 class="guide-title">CoC 7e 克苏鲁速查</h3>
+          <div class="guide-cards">
+            <article class="guide-card">
+              <h4 class="guide-card-title">🎲 骰子怎么看成败</h4>
+              <p class="guide-card-body">掷「百分骰」，点数越低越好。不超过技能值，就是普通成功；不超过技能值的一半，是困难成功；不超过技能值的五分之一，是极难成功。掷出 1 是大成功，掷出 96 到 100 是大失败。</p>
+            </article>
+            <article class="guide-card">
+              <h4 class="guide-card-title">🍀 失败了怎么办</h4>
+              <p class="guide-card-body">差一点点时，可以花「幸运」补足差的点数，系统会自动算好差多少；也可以选择「孤注一掷」再骰一次，成功就翻盘，但再失败后果会加重。</p>
+            </article>
+            <article class="guide-card">
+              <h4 class="guide-card-title">🧠 理智值 SAN 与疯狂</h4>
+              <p class="guide-card-body">目睹诡异事物通常要过理智检定，失败会掉理智。单次掉得太多，可能陷入临时疯狂，行为和判断都会失控一阵子。</p>
+            </article>
+            <article class="guide-card">
+              <h4 class="guide-card-title">🔍 最常用调查技能一图看懂</h4>
+              <ul class="guide-list">
+                <li><b>侦查</b>：寻找隐藏线索与可疑细节。</li>
+                <li><b>图书馆使用</b>：在书报档案里翻出关键资料。</li>
+                <li><b>聆听</b>：听见门后的脚步与低声交谈。</li>
+                <li><b>心理学</b>：判断对方有没有说谎、情绪是否异常。</li>
+                <li><b>话术 / 说服 / 魅惑</b>：用言辞让对方配合或吐露信息。</li>
+                <li><b>撬锁</b>：打开锁住的房门与箱子。</li>
+                <li><b>潜行</b>：悄悄靠近或躲开别人的注意。</li>
+                <li><b>急救</b>：止血救人，把濒死的同伴拉回来。</li>
+              </ul>
+            </article>
+            <article class="guide-card is-accent">
+              <h4 class="guide-card-title">🤝 怎么让独立 AI 队友帮忙</h4>
+              <p class="guide-card-body">点输入框左侧「队友行动」，或直接在行动里点名林澈。他会用自己的角色面板掷骰，而且只知道他亲眼见过的事，不会替你开天眼。</p>
+            </article>
+          </div>
+        </section>
+        <section class="guide-panel hidden" id="guide-panel-dnd" role="tabpanel" aria-labelledby="guide-tab-dnd">
+          <h3 class="guide-title">D&amp;D 5e 龙与地下城速查</h3>
+          <div class="guide-cards">
+            <article class="guide-card">
+              <h4 class="guide-card-title">🎲 二十面骰检定怎么算</h4>
+              <p class="guide-card-body">掷一颗二十面骰，加上对应的属性加值和熟练加值，达到或超过难度值就算成功。掷出 20 是大成功，掷出 1 是大失败。</p>
+            </article>
+            <article class="guide-card">
+              <h4 class="guide-card-title">⚖️ 优势与劣势</h4>
+              <p class="guide-card-body">优势：掷两颗二十面骰，取高的那颗。劣势：掷两颗二十面骰，取低的那颗。</p>
+            </article>
+            <article class="guide-card">
+              <h4 class="guide-card-title">✨ 戏法、法术位与专注</h4>
+              <p class="guide-card-body">戏法（0 环）可以无限放；1 环及以上法术要扣法术位。带「专注」的法术同时只能维持一个，挨打时可能被打断。</p>
+            </article>
+            <article class="guide-card">
+              <h4 class="guide-card-title">🏕️ 短休与长休</h4>
+              <p class="guide-card-body">点击左侧人物卡或底部行动栏的「短休 / 长休」按钮即可真实结算：短休消耗生命骰回血并回复短休资源（如邪术师魔契法术位、武僧气、战士回气）；长休回满生命、全部法术位并恢复至少一半生命骰。</p>
+            </article>
+            <article class="guide-card">
+              <h4 class="guide-card-title">⚔️ 近/中/远三圈战斗与 AI 队友</h4>
+              <p class="guide-card-body">战场只分近战、中距、远距三圈，不数格子。切到「队友行动」或直接点名队友顶前排，直接用队友自己的 AC 与属性结算。</p>
+            </article>
+            <article class="guide-card is-accent">
+              <h4 class="guide-card-title">📜 12 大职业主属性速记</h4>
+              <ul class="guide-list">
+                <li><b>野蛮人</b>：力量 / 体质（非施法 · 狂暴近战）</li>
+                <li><b>吟游诗人</b>：魅力（全施法 · 诗人激励）</li>
+                <li><b>牧师</b>：感知（全施法 · 引导神力）</li>
+                <li><b>德鲁伊</b>：感知（全施法 · 荒野形态）</li>
+                <li><b>战士</b>：力量或敏捷 / 体质（非施法 · 动作如潮）</li>
+                <li><b>武僧</b>：敏捷 / 感知（非施法 · 气点 / 无甲防御）</li>
+                <li><b>圣武士</b>：力量 / 魅力（2 级半施法 · 圣疗 / 至圣斩）</li>
+                <li><b>游侠</b>：敏捷 / 感知（2 级半施法 · 荒野追踪）</li>
+                <li><b>游荡者</b>：敏捷（非施法 · 偷袭 / 技能专家）</li>
+                <li><b>术士</b>：魅力（全施法 · 术法点）</li>
+                <li><b>邪术师</b>：魅力（魔契施法 · 短休恢复法术位）</li>
+                <li><b>法师</b>：智力（全施法 · 法术书 / 奥术回想）</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+      </div>
+      <footer class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-close-modal>知道了，开跑</button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-rulebook" hidden role="dialog" aria-modal="true" aria-labelledby="modal-rulebook-title">
+    <div class="modal modal-xl">
+      <header class="modal-head">
+        <div>
+          <p class="panel-eyebrow">Obsidian Rulebook Archive</p>
+          <h2 id="modal-rulebook-title">规则书资料库</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal aria-label="关闭规则书资料库">×</button>
+      </header>
+      <div class="modal-body rulebook-library-body">
+        <section class="rulebook-library-section" aria-labelledby="rulebook-shelf-title">
+          <div class="rulebook-section-head">
+            <h3 id="rulebook-shelf-title">已装载规则书</h3>
+            <span class="rulebook-shelf-meta" id="rulebook-library-shelf-meta">正在载入…</span>
+          </div>
+          <div class="rulebook-shelf" id="rulebook-library-shelf" aria-live="polite"></div>
+        </section>
+
+        <section class="rulebook-library-section" aria-labelledby="rulebook-search-title">
+          <div class="rulebook-section-head">
+            <h3 id="rulebook-search-title">全文检索</h3>
+            <span class="rulebook-search-count" id="rulebook-library-count"></span>
+          </div>
+          <div class="rulebook-search-row">
+            <input class="input" id="rulebook-library-search" placeholder="中文 / English 全文搜索：火球术、Fireball、哥布林、重伤…" autocomplete="off" aria-label="全文搜索规则书与内置条目">
+            <label class="sr-only" for="rulebook-library-ruleset">检索规则集</label>
+            <select class="select select-sm" id="rulebook-library-ruleset" aria-label="检索规则集">
+              <option value="all" selected>全部规则集</option>
+              <option value="active">当前规则集</option>
+              <option value="dnd5e">D&amp;D 5e</option>
+              <option value="coc7e">CoC 7e</option>
+            </select>
+          </div>
+          <div class="rulebook-tabs" id="rulebook-library-tabs" role="tablist" aria-label="规则条目分类">
+            <button type="button" class="rulebook-tab is-active" data-rulebook-tab="all" role="tab" aria-selected="true">全部</button>
+            <button type="button" class="rulebook-tab" data-rulebook-tab="spell" role="tab" aria-selected="false">法术</button>
+            <button type="button" class="rulebook-tab" data-rulebook-tab="monster" role="tab" aria-selected="false">怪物</button>
+            <button type="button" class="rulebook-tab" data-rulebook-tab="class_race" role="tab" aria-selected="false">职业与种族</button>
+            <button type="button" class="rulebook-tab" data-rulebook-tab="equipment" role="tab" aria-selected="false">装备武器</button>
+            <button type="button" class="rulebook-tab" data-rulebook-tab="condition" role="tab" aria-selected="false">状态与疯狂</button>
+            <button type="button" class="rulebook-tab" data-rulebook-tab="rule" role="tab" aria-selected="false">规则条文</button>
+            <button type="button" class="rulebook-tab" data-rulebook-tab="custom" role="tab" aria-selected="false">导入规则书</button>
+          </div>
+          <div class="rulebook-library-results" id="rulebook-library-results" aria-live="polite"></div>
+        </section>
+
+        <section class="rulebook-library-section" aria-labelledby="rulebook-import-heading">
+          <div class="rulebook-section-head">
+            <h3 id="rulebook-import-heading">导入自己的规则书</h3>
+            <span class="rulebook-shelf-meta">PDF · Markdown · TXT</span>
+          </div>
+          <div class="drop-zone rulebook-dropzone" id="rulebook-dropzone" tabindex="0" role="button" aria-label="拖入或点击选择规则书文件">
+            <svg viewBox="0 0 48 48" class="drop-emblem" aria-hidden="true"><use href="#emblem-mark"/></svg>
+            <p>拖入 <strong>.pdf / .md / .txt / .markdown</strong> 规则书，或点击选择</p>
+            <span class="file-name" id="rulebook-import-filename">尚未选择文件</span>
+            <input type="file" id="rulebook-import-file" accept=".pdf,.md,.txt,.markdown" hidden>
+          </div>
+          <div class="field-row two">
+            <label class="field">
+              <span>规则集</span>
+              <select id="rulebook-import-ruleset">
+                <option value="coc7e">CoC 7e</option>
+                <option value="dnd5e">D&amp;D 5e</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>自定义标题 <em>可选</em></span>
+              <input id="rulebook-import-title" maxlength="80" placeholder="不填则使用文件名或原文标题">
+            </label>
+          </div>
+          <p class="rulebook-import-note">导入的规则书会立即进入裁判 RAG 与规则搜索，无需重启；支持 PDF（需可提取文字）、Markdown、TXT，最大 25 MB；扫描版 PDF 请先 OCR。</p>
+          <div class="rulebook-import-actions">
+            <span class="import-status" id="rulebook-import-status" role="status"></span>
+            <button type="button" class="btn btn-gold" id="btn-rulebook-import">导入并立即生效</button>
+          </div>
+          <div class="rulebook-import-result hidden" id="rulebook-import-result" aria-live="polite"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-ask-kp" hidden role="dialog" aria-modal="true" aria-labelledby="modal-ask-kp-title">
+    <div class="modal modal-lg ask-kp-modal">
+      <header class="modal-head">
+        <div>
+          <p class="panel-eyebrow">OUT-OF-CHARACTER · ASK KP</p>
+          <h2 id="modal-ask-kp-title">问 KP</h2>
+          <p class="ask-kp-subtitle">场外提问 · 不推进回合、不改动剧情与状态、不剧透</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal aria-label="关闭问 KP 弹窗">×</button>
+      </header>
+      <div class="modal-body ask-kp-body">
+        <div class="ask-kp-quick" id="ask-kp-quick" role="group" aria-label="快捷场外提问">
+          <button type="button" class="ask-kp-chip" data-ask-quick="money">我身上有多少钱和什么东西？</button>
+          <button type="button" class="ask-kp-chip" data-ask-quick="where">我现在在哪？周围有什么人和物件？</button>
+          <button type="button" class="ask-kp-chip" data-ask-quick="clues">目前已经查到哪些线索了？</button>
+          <button type="button" class="ask-kp-chip" data-ask-quick="rules" id="ask-kp-chip-rules">CoC 检定和孤注一掷怎么用？</button>
+        </div>
+        <div class="ask-kp-thread" id="ask-kp-thread" role="log" aria-live="polite" aria-label="场外问答记录">
+          <div class="ask-kp-empty">场外提问只在这里回答，不会写进主剧情框。可以问当前状态、眼前环境或规则用法。</div>
+        </div>
+        <div class="ask-kp-compose">
+          <input class="input" id="ask-kp-input" type="text" maxlength="2000" placeholder="场外问 KP：状态、环境、规则…（Enter 发送）" autocomplete="off" aria-label="场外问题输入">
+          <button type="button" class="btn btn-gold btn-sm" id="btn-ask-kp-send">发送</button>
+        </div>
+        <div class="ask-kp-status" id="ask-kp-status" role="status"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-end" hidden role="dialog" aria-modal="true" aria-labelledby="modal-end-title">
+    <div class="modal modal-seal">
+      <div class="wax-seal wax-seal-xl" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><use href="#wax-seal-mark"/></svg>
+      </div>
+      <h2 id="modal-end-title">揭开终幕？</h2>
+      <p>结团后将永久解锁幕后真相、AI 队友隐藏身份（HO）与逐回合内心独白。本局会就此落幕，但仍可从任意历史回合分叉重玩。</p>
+      <footer class="modal-foot modal-foot-center">
+        <button type="button" class="btn btn-ghost" data-close-modal>继续当前局</button>
+        <button type="button" class="btn btn-crimson" id="btn-confirm-end">结团并揭开真相</button>
+      </footer>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="false"></div>
+  <div id="global-loading" class="global-loading hidden" role="status" aria-live="assertive">
+    <span class="spinner spinner-lg" aria-hidden="true"></span>
+    <span id="global-loading-text">正在开桌…</span>
+  </div>
+
+  <noscript>
+    <div class="noscript-banner">MythLedger 需要 JavaScript 才能运行。请启用 JavaScript 后刷新页面。</div>
+  </noscript>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

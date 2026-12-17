@@ -1,0 +1,60 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+build/
+dist/
+.eggs/
+
+# Virtual environments & frontend deps
+.venv/
+venv/
+node_modules/
+
+# Environment & secrets (never commit real credentials)
+.env
+.env.*
+!.env.example
+secrets/
+secrets.*
+*.secret
+*.pem
+*.key
+
+# Runtime data / databases (keep local data/ on disk, never commit it)
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite*
+*.log
+*.tmp
+
+# Test & tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Evaluation caches & model artefacts
+evals/.cache/
+*.onnx
+*.npy
+*.bin
+*.safetensors
+*.pt
+
+# Evaluation artefacts
+evals/results/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo

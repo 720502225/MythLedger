@@ -1,0 +1,48 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: mythledger-mysql
+    restart: "no"
+    mem_limit: 512m
+    memswap_limit: 512m
+    mem_swappiness: 0
+    environment:
+      MYSQL_ROOT_PASSWORD: mythledger
+      MYSQL_DATABASE: mythledger
+      MYSQL_USER: mythledger
+      MYSQL_PASSWORD: mythledger
+    command:
+      - --innodb-buffer-pool-size=128M
+      - --max-connections=50
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mythledger_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-umythledger", "-pmythledger"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  redis:
+    image: redis:7-alpine
+    container_name: mythledger-redis
+    restart: "no"
+    mem_limit: 128m
+    memswap_limit: 128m
+    mem_swappiness: 0
+    command: ["redis-server", "--maxmemory", "96mb", "--maxmemory-policy", "allkeys-lru", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  mythledger_mysql_data:

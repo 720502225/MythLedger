@@ -1,0 +1,70 @@
+"""Deterministic verifier: Datalog predicates, dry-run validator, module audit."""
+from __future__ import annotations
+
+from .datalog import (
+    DatalogEngine,
+    build_facts,
+    can_move,
+    derive_knows,
+    derive_visible_npcs,
+)
+from .module_audit import AuditReport, audit_blueprint, audit_module
+from .predicates import (
+    BASE_PREDICATES,
+    CAN_MOVE,
+    CLUE_UNLOCKED,
+    DERIVED_PREDICATES,
+    DOOR_LOCKED,
+    ENTITY_STATUS,
+    HAS_ITEM,
+    IN_ROOM,
+    KNOWS,
+    PREDICATE_ARITY,
+    ROOM_CONNECTED,
+    TOLD,
+    WITNESSED,
+    Fact,
+)
+from .validator import (
+    VerifierReport,
+    check_narration_gold_consistency,
+    collect_secret_keywords,
+    dry_run,
+    redact_epistemic_leak,
+    scan_epistemic_leak,
+    scan_secret_leak,
+    validate_skill_ability,
+)
+
+__all__ = [
+    "Fact",
+    "DatalogEngine",
+    "build_facts",
+    "derive_knows",
+    "derive_visible_npcs",
+    "can_move",
+    "BASE_PREDICATES",
+    "DERIVED_PREDICATES",
+    "PREDICATE_ARITY",
+    "IN_ROOM",
+    "ROOM_CONNECTED",
+    "DOOR_LOCKED",
+    "ENTITY_STATUS",
+    "HAS_ITEM",
+    "WITNESSED",
+    "TOLD",
+    "CLUE_UNLOCKED",
+    "CAN_MOVE",
+    "KNOWS",
+    "VerifierReport",
+    "dry_run",
+    "check_narration_gold_consistency",
+    "scan_epistemic_leak",
+    "scan_secret_leak",
+    "redact_epistemic_leak",
+    "collect_secret_keywords",
+    "validate_skill_ability",
+    "AuditReport",
+    "audit_blueprint",
+    "audit_module",
+]
