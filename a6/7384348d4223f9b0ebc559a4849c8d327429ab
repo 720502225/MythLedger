@@ -1,0 +1,275 @@
+app/api/__init__.py
+  s_ad4e9339637c9d::t_45df0738c6e3de 1-31
+app/api/routes.py
+  s_8c9eb820669886::t_23adc5836d676a 1-2201
+app/api/schemas.py
+  s_8c9eb820669886::t_496d45246b810d 1-233
+app/config.py
+  s_ad4e9339637c9d::t_5e7dac0d657319 1-116
+app/harness/__init__.py
+  s_ad4e9339637c9d::t_64224fc82ee857 1-55
+app/harness/schemas.py
+  s_6cb8f53105942a::t_02b84ce81d98ab 1-432
+app/llm/client.py
+  s_a03769fffe9b0e::t_17859abfacb08f 1-620
+app/memory/db.py
+  s_ad4e9339637c9d::t_1b1959d3653ad9 1-180
+app/modules/__init__.py
+  s_2dccc88c7d6c55::t_f527e36e14c207 1-63
+docker-compose.yml
+  s_ad4e9339637c9d::t_ee8836c100e522 1-48
+evals/__init__.py
+  s_ad4e9339637c9d::t_af7f4e44f3d1bb 1
+evals/resume/eval1_memory.py
+  s_aec1483471a495::t_1d28cb943919f6 1-494
+evals/resume/eval2_ref.py
+  s_aec1483471a495::t_6192165ddedc10 1-231
+evals/resume/eval3_queries.py
+  s_aec1483471a495::t_b975d7de1ada71 1-109
+evals/resume/eval4_verifier.py
+  s_aec1483471a495::t_ccb6174b0f5864 1-480
+evals/resume/eval5_cases.py
+  s_aec1483471a495::t_22791818318e36 1-279
+pyproject.toml
+  s_ad4e9339637c9d::t_82042d06511295 1-53
+tests/conftest.py
+  s_ad4e9339637c9d::t_95e934e6249cf0 1-328
+tests/test_kp_styles_and_engine_fixes.py
+  s_c27f98098681ac::t_d5ca400023aef6 1-403
+tests/test_rules.py
+  s_ad4e9339637c9d::t_f488c17cb131b5 1-948
+tests/test_turn_order_and_squad_chat.py
+  s_e9c032770f09d7::t_0f977001e096e7 1-2395
+tests/test_verifier_and_epistemic.py
+  s_eb6cd60df597ff::t_a8dde0d300cd86 1-778
+web/app.js
+  s_8906b5b92420e0::t_7851c2c6424102 1-6221
+web/components.js
+  s_8c9eb820669886::t_2751075caf4250 1-3230
+web/index.html
+  s_8906b5b92420e0::t_afe9260bc50024 1-772
+web/styles.css
+  s_8906b5b92420e0::t_8387509899ccf7 1-7394
+.gitignore
+  s_e3c5190aed6d39::t_84e230cc813210 1-60
+README.md
+  s_e3c5190aed6d39::t_cf5cf256cb8f0a 1-116
+docs/SPEC_ARCHITECTURE.md
+  s_e3c5190aed6d39::t_6710ba95cc9bdc 1-171
+evals/RESUME_EVAL_REPORT.md
+  s_e3c5190aed6d39::t_e2c1e7e6091e1f 1-74
+evals/resume/pdf_log.py
+  s_e3c5190aed6d39::t_d782b6c5d40658 1-217
+evals/resume_eval_results.json
+  s_e3c5190aed6d39::t_6246c25dae2802 1-10469
+evals/run_resume_evals.py
+  s_e3c5190aed6d39::t_f554c1058a1d55 1-160
+app/__init__.py
+  s_8906b5b92420e0::t_b0be244bd78a68 1-12
+app/harness/companion.py
+  s_8906b5b92420e0::t_bc9c0d578fffcc 1-1746
+app/harness/director.py
+  s_8906b5b92420e0::t_40d0bfd85aeef6 1-1360
+app/harness/narrator.py
+  s_8906b5b92420e0::t_3bde24ca503ac7 1-1760
+app/harness/pipeline.py
+  s_8906b5b92420e0::t_81e4866d29412e 1-9332
+app/harness/referee.py
+  s_8906b5b92420e0::t_116b69c1849318 1-2375
+app/llm/__init__.py
+  s_8906b5b92420e0::t_fe2e6e6a7a36f4 1-39
+app/llm/mock_client.py
+  s_8906b5b92420e0::t_4a43907a870d28 1-5293
+app/main.py
+  s_8906b5b92420e0::t_6168a9de8c2e2e 1-194
+app/memory/__init__.py
+  s_8906b5b92420e0::t_76d8e7794dea24 1-69
+app/memory/cache.py
+  s_8906b5b92420e0::t_6eb9acf415fd9d 1-371
+app/memory/models.py
+  s_8906b5b92420e0::t_6cb4191b58c9af 1-362
+app/memory/repository.py
+  s_8906b5b92420e0::t_98448a0ff4aad8 1-2884
+app/modules/builtin.py
+  s_8906b5b92420e0::t_251e26d8b24764 1-1755
+app/modules/classic_coc_haunting.py
+  s_8906b5b92420e0::t_00be72e5ea07f2 1-1781
+app/modules/classic_dnd_delian.py
+  s_8906b5b92420e0::t_8c4d04f86a48bb 1-1500
+app/modules/compiler.py
+  s_8906b5b92420e0::t_193cfdae233104 1-1485
+app/modules/openings.py
+  s_8906b5b92420e0::t_3516319e30e948 1-110
+app/modules/schema.py
+  s_8906b5b92420e0::t_9a7dfaf727f4c1 1-420
+app/rules/__init__.py
+  s_8906b5b92420e0::t_27a277255fb33b 1-158
+app/rules/coc7e.py
+  s_8906b5b92420e0::t_617ed9c6edd6ef 1-1404
+app/rules/dice.py
+  s_8906b5b92420e0::t_a7549b8758ee83 1-346
+app/rules/dnd5e.py
+  s_8906b5b92420e0::t_0c2685d5c2ba1b 1-1236
+app/rules/executor.py
+  s_8906b5b92420e0::t_0324b28a660fce 1-4828
+app/rules/models.py
+  s_8906b5b92420e0::t_61b5301a6b1885 1-698
+app/rules/public_locations.py
+  s_8906b5b92420e0::t_6ec4dc06ddc3b7 1-154
+app/rules/rulebook_importer.py
+  s_8906b5b92420e0::t_5eedcea05d2a38 1-553
+app/rules/srd_data.py
+  s_8906b5b92420e0::t_d0fb2f26fdf288 1-2983
+app/verifier/__init__.py
+  s_8906b5b92420e0::t_8a23029724c5dd 1-70
+app/verifier/datalog.py
+  s_8906b5b92420e0::t_a8fe024b4d6359 1-1343
+app/verifier/module_audit.py
+  s_8906b5b92420e0::t_055f8cb5889975 1-474
+app/verifier/predicates.py
+  s_8906b5b92420e0::t_b2ccf47e917af4 1-191
+app/verifier/validator.py
+  s_8906b5b92420e0::t_3fc0facb9668dd 1-5285
+docs/SPEC_FRONTEND.md
+  s_8906b5b92420e0::t_e4b1f7cd4bcb8f 1-166
+docs/SPEC_HARNESS_AND_API.md
+  s_8906b5b92420e0::t_791053af2797da 1-142
+evals/resume/__init__.py
+  s_8906b5b92420e0::t_6031390abf5dcb 1
+evals/resume/bge.py
+  s_8906b5b92420e0::t_1460a8f10b76a6 1-177
+evals/resume/common.py
+  s_8906b5b92420e0::t_e705bda4f80fc9 1-254
+evals/resume/eval3_rag.py
+  s_8906b5b92420e0::t_adf1900ca931c5 1-297
+evals/resume/eval4_cases.py
+  s_8906b5b92420e0::t_e066618dea4299 1-199
+evals/resume/eval5_epistemic.py
+  s_8906b5b92420e0::t_e41bfb8e5369a1 1-427
+evals/resume/reporting.py
+  s_8906b5b92420e0::t_98e087717ddcd5 1-150
+evals/run_eval.py
+  s_8906b5b92420e0::t_48d5b77b095d8e 1-2248
+tests/test_action_cards_and_ask_kp.py
+  s_8906b5b92420e0::t_2331fd8831f893 1-397
+tests/test_atomic_openworld.py
+  s_8906b5b92420e0::t_04e3cf1edc6b8c 1-1712
+tests/test_companion_qq_style.py
+  s_8906b5b92420e0::t_ebdb4f748129f7 1-385
+tests/test_datalog_npc_visibility.py
+  s_8906b5b92420e0::t_ee169762dc567d 1-342
+tests/test_full_rulebooks.py
+  s_8906b5b92420e0::t_f16f51b0072b0d 1-1442
+tests/test_harness_and_api.py
+  s_8906b5b92420e0::t_f399190e71eece 1-1173
+tests/test_modules_and_import.py
+  s_8906b5b92420e0::t_6db92601a14548 1-655
+tests/test_mysql_parity.py
+  s_8906b5b92420e0::t_c40c6b80d80dfa 1-473
+tests/test_narration_ledger_consistency.py
+  s_8906b5b92420e0::t_a0fdd05df2d348 1-285
+tests/test_openings_and_anti_menu.py
+  s_8906b5b92420e0::t_132e1fd8a4690e 1-354
+tests/test_p0_integrity.py
+  s_8906b5b92420e0::t_0571423ad6ad6e 1-1576
+tests/test_user_bugfixes.py
+  s_8906b5b92420e0::t_19afbc045f89ac 1-245
+web/api.js
+  s_8906b5b92420e0::t_2abac52f803391 1-779
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a67384348d4223f9b0ebc559a4849c8d327429ab",
+  "prompts": {},
+  "sessions": {
+    "s_2dccc88c7d6c55": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d93ba7b2-a126-4843-9c58-173e91f8a956",
+        "model": "deepseek-flash"
+      },
+      "human_author": "720502225 <lzh706177620@gmail.com>"
+    },
+    "s_6cb8f53105942a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9940452f-8ac0-4ec1-913e-c5c949c2e5b7",
+        "model": "deepseek-flash"
+      },
+      "human_author": "720502225 <lzh706177620@gmail.com>"
+    },
+    "s_8906b5b92420e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9c5ec20b-725a-4690-ba87-ffb7c7b2d3b4",
+        "model": "deepseek-flash"
+      },
+      "human_author": "720502225 <lzh706177620@gmail.com>"
+    },
+    "s_8c9eb820669886": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1e7a1c25-314e-4e33-aebf-33809bb65874",
+        "model": "deepseek-flash"
+      },
+      "human_author": "720502225 <lzh706177620@gmail.com>"
+    },
+    "s_a03769fffe9b0e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "559a6b78-7bca-4e81-8a4d-6d155887b471",
+        "model": "deepseek-flash"
+      },
+      "human_author": "720502225 <lzh706177620@gmail.com>"
+    },
+    "s_ad4e9339637c9d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0ff5604c-1854-4ef5-a465-33f139b0f64c",
+        "model": "deepseek-flash"
+      },
+      "human_author": "720502225 <lzh706177620@gmail.com>"
+    },
+    "s_aec1483471a495": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "42471785-ad2f-419e-9ad5-fd478082ade5",
+        "model": "deepseek-flash"
+      },
+      "human_author": "720502225 <lzh706177620@gmail.com>"
+    },
+    "s_c27f98098681ac": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "892a15fa-101a-4e9c-b559-ad0c2d24bc3e",
+        "model": "deepseek-flash"
+      },
+      "human_author": "720502225 <lzh706177620@gmail.com>"
+    },
+    "s_e3c5190aed6d39": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c80b067f-6052-469f-8291-6120fd215c6d",
+        "model": "unknown"
+      },
+      "human_author": "720502225 <lzh706177620@gmail.com>"
+    },
+    "s_e9c032770f09d7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a77ebbc1-ad4c-46ec-94a1-21b9fada579c",
+        "model": "deepseek-flash"
+      },
+      "human_author": "720502225 <lzh706177620@gmail.com>"
+    },
+    "s_eb6cd60df597ff": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bfb15815-41e7-41d7-9b78-3cf744c555f2",
+        "model": "deepseek-flash"
+      },
+      "human_author": "720502225 <lzh706177620@gmail.com>"
+    }
+  }
+}
